@@ -1,20 +1,17 @@
-
 import { GoogleGenAI } from "@google/genai";
 
 // Assume process.env.API_KEY is available in the environment
-const API_KEY = process.env.API_KEY;
-
-if (!API_KEY) {
+if (!process.env.API_KEY) {
   // This is a client-side check. The actual environment variable is handled externally.
   console.warn("API_KEY environment variable not set. API calls will fail.");
 }
 
 export const generateThumbnail = async (prompt: string): Promise<string | null> => {
-  if (!API_KEY) {
+  if (!process.env.API_KEY) {
     throw new Error("API key is not configured.");
   }
   
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   try {
     const response = await ai.models.generateImages({
@@ -38,5 +35,38 @@ export const generateThumbnail = async (prompt: string): Promise<string | null> 
         throw new Error(`Gemini API Error: ${error.message}`);
     }
     throw new Error("An unknown error occurred while generating the image.");
+  }
+};
+
+export const generateDetailedPrompt = async (simplePrompt: string): Promise<string> => {
+  if (!process.env.API_KEY) {
+    throw new Error("API key is not configured.");
+  }
+  
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  
+  const instruction = `You are an expert prompt engineer for a text-to-image AI model. Your task is to take a user's simple idea and expand it into a detailed, descriptive, and professional prompt that will generate a high-quality, visually stunning thumbnail image. The prompt should be rich in detail, describing the scene, lighting, colors, style, and composition. Focus on keywords that image models understand well, such as "cinematic lighting," "ultra-realistic," "8k," "vibrant colors," etc. Do not add any preamble, introduction, or explanation like "Here is the detailed prompt:". Only return the generated prompt text itself.
+
+User's idea: "${simplePrompt}"`;
+  
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: instruction,
+    });
+
+    const text = response.text.trim();
+    if (!text) {
+        throw new Error("The API returned an empty prompt.");
+    }
+    
+    return text;
+
+  } catch (error) {
+    console.error("Error generating detailed prompt with Gemini API:", error);
+    if (error instanceof Error) {
+        throw new Error(`Gemini API Error: ${error.message}`);
+    }
+    throw new Error("An unknown error occurred while generating the detailed prompt.");
   }
 };

@@ -1,11 +1,11 @@
-
 import React from 'react';
 
 interface SpinnerProps {
   size?: 'sm' | 'md' | 'lg';
+  className?: string;
 }
 
-export const Spinner: React.FC<SpinnerProps> = ({ size = 'sm' }) => {
+export const Spinner: React.FC<SpinnerProps> = ({ size = 'sm', className = '' }) => {
   const sizeClasses = {
     sm: 'h-5 w-5',
     md: 'h-8 w-8',
@@ -14,7 +14,7 @@ export const Spinner: React.FC<SpinnerProps> = ({ size = 'sm' }) => {
 
   return (
     <svg
-      className={`animate-spin ${sizeClasses[size]} text-white mr-3`}
+      className={`animate-spin ${sizeClasses[size]} text-white ${className}`}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
